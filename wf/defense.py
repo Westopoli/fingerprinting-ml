@@ -32,13 +32,20 @@ def mold_one_way(page, decoy):
     The decoy is cut off at the page's burst count, so no fake bursts are added.
     page [3, 5], decoy [2, 7, 4, 6] -> [3, 7]
     """
-    shared = min(len(page), len(decoy))   # how many burst positions both visits have
-    page_part = page[:shared]             # the page's first `shared` bursts
-    decoy_part = decoy[:shared]           # the decoy's first `shared` bursts
-    molded = np.array(page)               # start from a copy of the page
-    # in the shared positions, take the bigger of the two bursts; the rest of the page stays as it is
-    molded[:shared] = np.maximum(page_part, decoy_part)
-    return molded
+    molded = []
+    for position in range(len(page)):          # one burst position at a time, only as far as the page goes
+        page_burst = page[position]
+        if position < len(decoy):
+            decoy_burst = decoy[position]
+        else:
+            decoy_burst = 0                    # the decoy has no burst at this position
+        # keep the bigger of the two bursts
+        if page_burst > decoy_burst:
+            bigger = page_burst
+        else:
+            bigger = decoy_burst
+        molded.append(bigger)
+    return np.array(molded)
 
 
 def mold_two_way(page, decoy):
@@ -47,14 +54,27 @@ def mold_two_way(page, decoy):
     The shorter visit gets fake bursts at the end, so both end up as this one shared list.
     page [5, 2], decoy [3, 8, 4] -> [5, 8, 4]
     """
-    longest = max(len(page), len(decoy))
-    # write both burst lists at the same length; the shorter one gets zeros at the end
-    padded_page = np.zeros(longest, dtype=int)
-    padded_page[:len(page)] = page
-    padded_decoy = np.zeros(longest, dtype=int)
-    padded_decoy[:len(decoy)] = decoy
-    # the bigger of the two at every position
-    return np.maximum(padded_page, padded_decoy)
+    # how many bursts the longer of the two visits has
+    longest = len(page)
+    if len(decoy) > longest:
+        longest = len(decoy)
+    molded = []
+    for position in range(longest):            # one burst position at a time
+        if position < len(page):
+            page_burst = page[position]
+        else:
+            page_burst = 0                     # the page has no burst here: a fake burst will fill it
+        if position < len(decoy):
+            decoy_burst = decoy[position]
+        else:
+            decoy_burst = 0                    # the decoy has no burst here
+        # keep the bigger of the two bursts
+        if page_burst > decoy_burst:
+            bigger = page_burst
+        else:
+            bigger = decoy_burst
+        molded.append(bigger)
+    return np.array(molded)
 
 
 def spread_times(start, end, n_cells):
