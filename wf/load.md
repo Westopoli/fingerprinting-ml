@@ -37,8 +37,11 @@ before/after comparison uses identical page loads. Source: deck 03 slide 25, "ig
 - `is_true_pair()` answers: is this defended file the same recording as its undefended file? It
   is `True` when every undefended timestamp also appears in the defended file. The defense is
   simulated by inserting fake cells into a finished recording, so real cells keep their
-  timestamps. 7,142 of the 10,000 pairs pass; the other 2,858 defended files are a different
-  recording of the same website. The test is our own (not from the course or the paper); defended
+  timestamps. 7,142 of the 10,000 pairs pass. The other 2,858 defended files hold the padded visit
+  of a *different* website: every timestamp of some other website's undefended visit is found in
+  them, and 2,350 are byte-for-byte identical to that other visit's defended file. The public
+  dataset merges a pair by saving one padded visit under both websites' names (checked
+  2026-12-01). The test is our own (not from the course or the paper); defended
   results are reported on all visits and on the true pairs only.
 - `load_traces()` is the one most code calls. It returns
   `{"undefended": {...}, "defended": {...}}`, both keyed by `(site, instance)`.

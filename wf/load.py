@@ -71,7 +71,8 @@ def is_true_pair(undefended_times, defended_times):
     """True if every timestamp of the undefended visit also appears in the defended file.
 
     That means the defended file is the same recording with fake cells added. About 29% of the
-    defended files fail this: they are a different recording of the same website.
+    defended files fail this: they hold the padded visit of a different website (the public
+    dataset saves one padded visit under both websites' names).
     """
     # one True/False per undefended timestamp: is it somewhere in the defended file?
     found = np.isin(undefended_times, defended_times)
