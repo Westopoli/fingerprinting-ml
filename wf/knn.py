@@ -11,18 +11,17 @@ def minkowski_distances(A, B, p=2):
     D(x, y) = (sum_i |x_i - y_i|^p)^(1/p); p=2 is Euclidean, p=1 is Manhattan.
     Returns a table with one row per row of A and one column per row of B.
     """
-    # Line the rows up so that numpy pairs every row of A with every row of B.
-    # (A plain loop over all pairs gives the same numbers but takes far too long.)
-    A_rows = A[:, None, :]   # shape (rows of A, 1, features)
-    B_rows = B[None, :, :]   # shape (1, rows of B, features)
-    # |x_i - y_i| for every pair of rows and every feature i
-    differences = np.abs(A_rows - B_rows)
-    # |x_i - y_i|^p
-    powered = differences ** p
-    # add up over the features (axis 2), leaving one number per pair of rows
-    sums = powered.sum(axis=2)
-    # the 1/p power (for p=2: the square root)
-    distances = sums ** (1 / p)
+    distances = np.zeros((len(A), len(B)))   # an empty table to fill in, one row of A at a time
+    for row_number in range(len(A)):
+        one_row = A[row_number]              # one visit from A: its list of features
+        # |x_i - y_i|: this visit against every row of B, for every feature i
+        differences = np.abs(B - one_row)
+        # |x_i - y_i|^p
+        powered = differences ** p
+        # add up over the features (axis 1), leaving one number per row of B
+        sums = powered.sum(axis=1)
+        # the 1/p power (for p=2: the square root)
+        distances[row_number] = sums ** (1 / p)
     return distances
 
 
