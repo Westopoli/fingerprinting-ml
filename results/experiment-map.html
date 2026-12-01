@@ -1,0 +1,134 @@
+<title>Walkie-Talkie Experiment Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; a family tree of four datasets, then a difference table, then the timestamp proof. */
+:root{
+  --bg:#F7F3EA; --panel:#FFFDF7; --fg:#26241F; --muted:#6B665B; --line:#D9D2C1;
+  --sent:#4E54B0; --recv:#C2701F; --sent-soft:#E4E5F4; --recv-soft:#F6E5D2; --ok:#2F7D4F; --ok-soft:#DDEEE2;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1C1A16; --panel:#26231D; --fg:#ECE6D8; --muted:#A8A191; --line:#423D32;
+  --sent:#9CA1EE; --recv:#E79A4E; --sent-soft:#2C2E52; --recv-soft:#4A3319; --ok:#74C596; --ok-soft:#1F3A2A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C1A16; --panel:#26231D; --fg:#ECE6D8; --muted:#A8A191; --line:#423D32;
+  --sent:#9CA1EE; --recv:#E79A4E; --sent-soft:#2C2E52; --recv-soft:#4A3319; --ok:#74C596; --ok-soft:#1F3A2A; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:2rem} h2{font-size:1.4rem;margin-top:20px} h3{font-size:1.02rem}
+p{margin:0;max-width:66ch} .lede{color:var(--muted)}
+.tag{font:600 .72rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.box{background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.box p{font-size:.92rem}
+.root{border-color:var(--fg);align-self:center;max-width:420px;text-align:center;align-items:center}
+.stem{align-self:center;width:2px;height:22px;background:var(--fg);margin-block:-28px}
+.kids{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:2px solid var(--fg);padding-top:22px}
+.pub{border-color:var(--recv);background:var(--recv-soft)} .mine{border-color:var(--sent);background:var(--sent-soft)}
+.how{font-size:.82rem;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600}
+td.diff{background:var(--recv-soft);font-weight:600} td.same{color:var(--muted)} td.one{background:var(--ok-soft);font-weight:600}
+.cmp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cmp .box b{font-family:var(--display)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.times{font:.86rem/1.7 var(--mono);display:grid;grid-template-columns:auto 1fr;gap:2px 12px}
+.times span:nth-child(odd){color:var(--muted)}
+.hit{color:var(--ok);font-weight:600} .miss{color:var(--recv);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:.9rem}
+.track{display:flex;align-items:center;gap:8px;min-width:0}
+.fill{height:26px;border-radius:0 4px 4px 0;min-width:3px}
+.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+ol{margin:0;padding-left:1.2em;max-width:66ch;display:flex;flex-direction:column;gap:6px}
+@media (max-width:640px){.kids,.cmp,.pair{grid-template-columns:1fr}.bar{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+<main>
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <span class="tag">Website fingerprinting project · final stage</span>
+    <h1>Which files I use, and what I compare</h1>
+    <p class="lede">Four sets of visits. One is the original recordings; the other three are the same visits with padding added in different ways.</p>
+  </header>
+
+  <h2>The four datasets</h2>
+  <div class="box root">
+    <span class="tag">Public · walkiebatch.zip</span>
+    <h3>N — Normal recordings</h3>
+    <p>10,000 real visits (100 websites × 100 visits), no defense.</p>
+  </div>
+  <div class="stem"></div>
+  <div class="kids">
+    <div class="box pub">
+      <span class="tag">Public · walkiebatch-defended.zip</span>
+      <h3>P — Public defended files</h3>
+      <p>Made by the paper's authors with a computer simulation. I did not make these and cannot see how they were made.</p>
+      <p class="how">Same file names as N, but only 7,142 are the same recording.</p>
+    </div>
+    <div class="box mine">
+      <span class="tag">Mine · built from N</span>
+      <h3>M1 — My one-way copy</h3>
+      <p>I pad each visit toward a decoy, the way the public files appear to: the decoy is not padded back, and no fake bursts.</p>
+      <p class="how">The control group.</p>
+    </div>
+    <div class="box mine">
+      <span class="tag">Mine · built from N</span>
+      <h3>M2 — My two-way copy</h3>
+      <p>The rule as the paper describes it: page and decoy both padded to the bigger size, fake bursts added, so both end up identical.</p>
+      <p class="how">The fix.</p>
+    </div>
+  </div>
+
+  <h2>What differs between them</h2>
+  <p>Comparing P with M2 changes four things at once, so I could not say which one caused a change in the attacker's score. M1 and M2 differ only in the padding rule.</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>P — public</th><th>M1 — my one-way</th><th>M2 — my two-way</th></tr></thead>
+    <tbody>
+      <tr><th>Which recordings</th><td class="diff">29% are a different recording than N</td><td class="same">All from N</td><td class="same">All from N</td></tr>
+      <tr><th>Which decoys</th><td class="diff">Unknown</td><td class="same">My pairs</td><td class="same">The same pairs</td></tr>
+      <tr><th>Who gets padded</th><td class="diff">Page only</td><td class="one">Page only</td><td class="one">Page and decoy</td></tr>
+      <tr><th>Fake bursts</th><td class="diff">Never</td><td class="one">Never</td><td class="one">Yes, to equal length</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lede">Orange = differs from M2 in ways I can't control. Green = the one rule I am testing ("who gets padded" and "fake bursts" together make up the paper's padding rule).</p>
+
+  <h2>The three comparisons</h2>
+  <div class="cmp">
+    <div class="box"><span class="tag">Check</span><b>P vs. M1</b><p>Did I understand what the public files do? If yes, the attacker scores about the same on both, and spot-checked files come out identical.</p></div>
+    <div class="box"><span class="tag">The claim</span><b>M1 vs. M2</b><p>Does the paper's rule protect better than the public files' rule? Same recordings, same decoys, one change.</p></div>
+    <div class="box"><span class="tag">Cost and benefit</span><b>N vs. each</b><p>How far does each version lower the attacker's score, and how many extra cells does it cost?</p></div>
+  </div>
+  <p>On every dataset the attacker does the same thing: study 80% of the visits, get tested on the other 20%. Two attackers are run, k-nearest neighbors and logistic regression (the baseline). With M2 no attacker should pass 50%, because each page and its decoy are identical.</p>
+
+  <h2>Why matching timestamps prove "same recording"</h2>
+  <p>Every line in a file has a time: seconds since that visit began. Network delays are random, so two separate loads of a page never produce the same hundreds of times to four decimal places. If a defended file really is the normal recording plus fake cells, every normal time must still be inside it.</p>
+  <div class="pair">
+    <div class="box">
+      <span class="tag">Website 0, visit 0</span><h3 class="hit">Same recording</h3>
+      <div class="times"><span>normal</span><span>0.000 · 0.000 · 0.090 · 0.090 … ends 14.01 s</span><span>defended</span><span>0.000 · 0.000 · 0.090 · 0.090 … ends 14.01 s</span></div>
+      <p>All 976 normal times are found among the defended file's 1,530 lines. The extra lines are fake cells.</p>
+    </div>
+    <div class="box">
+      <span class="tag">Website 0, visit 1</span><h3 class="miss">Different recording</h3>
+      <div class="times"><span>normal</span><span>0.000 · 0.000 · 0.086 · 0.086 … ends 9.72 s</span><span>defended</span><span>0.000 · 0.000 · 0.068 · 0.069 … ends 43.20 s</span></div>
+      <p>907 cells against 2,305. The times stop agreeing right after the start.</p>
+    </div>
+  </div>
+
+  <h3>The test: for each of the 10,000 pairs, what share of the normal file's times appear in the defended file?</h3>
+  <div class="bars">
+    <div class="bar"><span>All of them (100%)</span><div class="track"><div class="fill" style="width:71.4%;background:var(--ok)"></div><span class="num">7,142</span></div></div>
+    <div class="bar"><span>10% to 90%</span><div class="track"><div class="fill" style="width:0.3%;background:var(--muted)"></div><span class="num">29</span></div></div>
+    <div class="bar"><span>Under 10%</span><div class="track"><div class="fill" style="width:28.3%;background:var(--recv)"></div><span class="num">2,829</span></div></div>
+  </div>
+  <p>Bar length is to scale. No pair falls between 90% and 100%.</p>
+  <ol>
+    <li>If timestamps were an unreliable way to match files, pairs would be spread across the middle: 40% shared, 70% shared, and so on.</li>
+    <li>Instead there are two piles with almost nothing between them. A pair shares everything or nearly nothing.</li>
+    <li>That all-or-nothing split is what "same recording" versus "different recording" should look like, so the timestamp check sorts the pairs cleanly.</li>
+  </ol>
+  <p class="lede">Limits: the check assumes the simulation left real cells' times untouched. 541 of the mismatched pairs still have the same number of bursts with every burst equal or larger, which is not yet explained.</p>
+</main>

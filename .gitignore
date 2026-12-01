@@ -1,0 +1,24 @@
+# Large or regenerable files
+data/*.zip
+cache/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+.vscode/
+
+# Course material and unrelated coursework (not part of this project)
+slides/
+reference/
+cheatsheet/
+HW_CNN_RNN_from_scratch.ipynb
+requirements-hw.txt
+Software Project 2 Quiz*
+*.pptx
+
+# LaTeX build files
+essay/*.aux
+essay/*.log
+essay/*.bbl
+essay/*.blg
+essay/*.out
