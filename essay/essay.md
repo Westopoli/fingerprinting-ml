@@ -268,7 +268,7 @@ Aware kNN test accuracy (%) using one feature group at a time (random pairing fo
 
 This is the most important limit. Neither the public defended files nor mine were recorded on a network running the defense. The paper states that burst molding was simulated after the data was collected, and the files show it: real cells keep their original timestamps, fake cells are inserted between them at evenly spaced times, and a defended visit ends at the same moment as the undefended one. In one example, a visit of 976 cells and its defended copy of 1,530 cells both end at 14.01 seconds. The paper assumes that fake cells inside a real burst add no delay, and says that fake bursts do; the public files contain no fake bursts, and my simulation gives fake bursts no extra time. Timing in all of these files is therefore not trustworthy. I do not report time overhead, and the contribution of the total time feature should be read as a property of the simulation.
 
-#### Timing is out of scope.
+#### Timing attacks are out of scope.
 
 Rahman et al. (2020) showed that timing leaks a great deal about simulated Walkie-Talkie traffic. Two-way padding does nothing about that, and I do not claim it does.
 
