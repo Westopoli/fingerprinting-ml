@@ -1,4 +1,4 @@
-<!-- Editing copy of the essay (version 3, after the second audit, 2026-12-01).
+<!-- Editing copy of the essay (version 4: 20,000-step baseline, 2026-12-02).
      Edit the words here; main.tex is the version that gets submitted, and your edits will be
      copied back into it. Leave numbers, tables and citations as they are unless one is wrong. -->
 
@@ -8,7 +8,7 @@ Westley Yarlott · University of South Florida · (email)
 
 ## Abstract
 
-Website fingerprinting lets an eavesdropper guess which website a Tor user is visiting from the pattern of encrypted traffic alone. Walkie-Talkie is a defense that pads a visit so that it looks like a visit to a second, decoy website. I reproduce its evaluation using the authors' public dataset, a hand-written k-nearest-neighbors (kNN) attacker, and a logistic regression baseline, and I examine how the public defended files were built. Two things differ from the padding rule in the paper. No fake bursts are added in any file I could check, and each pair is merged by storing one padded recording under both websites' names: 2,858 of the 10,000 defended files are another website's padded visit. On these files the two attackers fall from 77.1% and 70.9% accuracy to 40.4% and 39.2%. With my own implementation, the paper's two-way rule with fake bursts lowers accuracy compared with one-way padding, but raises bandwidth cost from 57% to 76%, and how decoys are chosen changes accuracy far more than the padding rule does. All results are for simulated padding, and the copied files hide timing differences that a real deployment would not.
+Website fingerprinting lets an eavesdropper guess which website a Tor user is visiting from the pattern of encrypted traffic alone. Walkie-Talkie is a defense that pads a visit so that it looks like a visit to a second, decoy website. I reproduce its evaluation using the authors' public dataset, a hand-written k-nearest-neighbors (kNN) attacker, and a logistic regression baseline, and I examine how the public defended files were built. Two things differ from the padding rule in the paper. No fake bursts are added in any file I could check, and each pair is merged by storing one padded recording under both websites' names: 2,858 of the 10,000 defended files are another website's padded visit. On these files the two attackers fall from 77.1% and 72.1% accuracy to 40.4% and 40.1%. With my own implementation, the paper's two-way rule with fake bursts lowers accuracy compared with one-way padding, but raises bandwidth cost from 57% to 76%, and how decoys are chosen changes accuracy far more than the padding rule does. All results are for simulated padding, and the copied files hide timing differences that a real deployment would not.
 
 # Introduction
 
@@ -92,7 +92,7 @@ To classify a visit, the model finds the $`k`$ training visits with the smallest
 
 #### Logistic regression (baseline).
 
-The baseline is logistic regression with an L2 penalty, trained by gradient descent. Because there are 100 websites, I train one yes-or-no model per website and predict the website whose model is most confident (one-vs-all). The setting to choose is the penalty strength $`\lambda`$. I use a learning rate of 1.0 on z-scored features and 10,000 gradient steps, a limit set by running time.
+The baseline is logistic regression with an L2 penalty, trained by gradient descent. Because there are 100 websites, I train one yes-or-no model per website and predict the website whose model is most confident (one-vs-all). The setting to choose is the penalty strength $`\lambda`$. I use a learning rate of 1.0 on z-scored features and 20,000 gradient steps, a limit set by running time (Section 4.2).
 
 ## The defense
 
@@ -119,7 +119,7 @@ The four datasets. M1 and M2 share the same decoy pairs. {#tab:datasets}
 
 ## Setup
 
-All experiments ran on an Apple M1 Pro laptop with 16 GB of memory, using Python 3.13 and numpy 2.5. The two scripts take about an hour in total, most of it logistic regression training.
+All experiments ran on an Apple M1 Pro laptop with 16 GB of memory, using Python 3.13 and numpy 2.5. The two scripts take under two hours in total, most of it logistic regression training.
 
 Because every website has the same number of visits, I report plain accuracy; random guessing scores 1%. For the defense I also report *bandwidth overhead*, the number of fake cells divided by the number of real cells. I do not report time overhead, for a reason given in Section 4.6.
 
@@ -154,13 +154,13 @@ Preprocessing checks: kNN validation accuracy (%), 10-fold cross-validation. {#t
 
 #### Logistic regression.
 
-I searched $`\lambda \in \{0, 0.01, 0.1, 1, 10\}`$ (Figure 2). Validation accuracy was highest with no penalty (71.2%) and fell to 63.0% at $`\lambda=10`$. Training accuracy fell alongside it, from 81.8% to 72.4%. If the penalty were curing overfitting, it would lower training accuracy while raising validation accuracy; that never happens here. A ten-point gap between training and validation remains at every $`\lambda`$, so the model does not generalize perfectly, but the penalty does not close that gap.
+I searched $`\lambda \in \{0, 0.01, 0.1, 1, 10\}`$ (Figure 2). Validation accuracy was highest with no penalty (72.8%) and fell to 63.0% at $`\lambda=10`$. Training accuracy fell alongside it, from 83.7% to 72.4%. If the penalty were curing overfitting, it would lower training accuracy while raising validation accuracy; that never happens here. A gap of nine to eleven points between training and validation remains at every $`\lambda`$, so the model does not generalize perfectly, but the penalty does not close that gap.
 
-The number of gradient steps mattered more than $`\lambda`$. With 1,000 steps the model reached only 63.8% validation accuracy, so I raised the limit to 10,000. It is still not fully converged: on one fold, validation accuracy was 69.4%, 70.8% and 72.0% after 10,000, 20,000 and 30,000 steps. The baseline is therefore slightly understated.
+The number of gradient steps mattered more than $`\lambda`$. With 1,000 steps the model reached only 63.8% validation accuracy. To see how far longer training goes, I trained on the same 10 folds for up to 160,000 steps with $`\lambda \in \{0, 0.1, 1\}`$. With no penalty, validation accuracy was 71.2%, 72.8%, 73.7%, 74.6% and 75.4% after 10,000, 20,000, 40,000, 80,000 and 160,000 steps: still rising, but by less than two points per doubling. With $`\lambda=1`$ it stops improving by 40,000 steps, at 70.2%, so no penalty is best at every length. I use 20,000 steps, a limit set by running time, so the baseline is understated by about three points of validation accuracy; kNN (78.1%) stays ahead even at 160,000 steps.
 
 <figure id="fig:lambda" data-latex-placement="t">
 <img src="../results/logreg_lambda.png" />
-<figcaption>Logistic regression training and validation accuracy for each penalty strength <span class="math inline"><em>λ</em></span>.</figcaption>
+<figcaption>Logistic regression training and validation accuracy for each penalty strength <span class="math inline"><em>λ</em></span> (20,000 gradient steps).</figcaption>
 </figure>
 
 ## Auditing the public defended files
@@ -189,10 +189,10 @@ Three consequences follow. First, the file name of a copied file is the decoy’
 
 | **Train $`\rightarrow`$ test**                |  **kNN** | **LogReg** |
 |:----------------------------------------------|---------:|-----------:|
-| Undefended $`\rightarrow`$ undefended         |     77.1 |       70.9 |
-| Defended $`\rightarrow`$ defended (aware)     | **40.4** |       39.2 |
-| Undefended $`\rightarrow`$ defended (unaware) |     33.6 |       32.6 |
-| Aware, same-recording files only              |     49.8 |       47.3 |
+| Undefended $`\rightarrow`$ undefended         |     77.1 |       72.1 |
+| Defended $`\rightarrow`$ defended (aware)     | **40.4** |       40.1 |
+| Undefended $`\rightarrow`$ defended (unaware) |     33.6 |       33.1 |
+| Aware, same-recording files only              |     49.8 |       48.1 |
 
 Test accuracy (%) on the 2,000 held-out visits, with file names as labels. kNN uses $`k=1`$ when trained on undefended visits and $`k=9`$ when trained on defended visits, both with $`p=1`$. The last row uses the 1,431 test visits that are same-recording files. {#tab:attacker}
 
@@ -200,7 +200,7 @@ Table 3 gives the final test results.
 
 #### Main model against baseline.
 
-kNN beats logistic regression on undefended traffic by six points (77.1% against 70.9%). My kNN is well below the 95% of the original attack, which uses thousands of features with learned weights; I use 38 features with equal weights. On defended traffic the two models are nearly tied (40.4% and 39.2%).
+kNN beats logistic regression on undefended traffic by five points (77.1% against 72.1%). My kNN is well below the 95% of the original attack, which uses thousands of features with learned weights; I use 38 features with equal weights. On defended traffic the two models are nearly tied (40.4% and 40.1%).
 
 #### The defense on the public files.
 
@@ -216,12 +216,12 @@ The aware kNN attacker scores 49.8% on same-recording test files but only 16.7% 
 |:---------|:-------------|----------:|--------:|---------:|------------:|
 |          |              | **Over-** |         | **Log-** |    **kNN,** |
 | **Data** | **Decoys**   |  **head** | **kNN** |  **Reg** | **no time** |
-| N        | –            |         0 |    77.1 |     70.9 |        75.1 |
-| P        | unknown      |      30.3 |    40.4 |     39.2 |        36.9 |
-| M1       | random       |      57.2 |    32.3 |     32.4 |        28.5 |
-| M2       | random       |      75.5 |    25.1 |     28.0 |        19.8 |
-| M1       | similar size |      50.3 |    63.9 |     61.9 |        55.9 |
-| M2       | similar size |      62.8 |    49.2 |     51.5 |        16.4 |
+| N        | –            |         0 |    77.1 |     72.1 |        75.1 |
+| P        | unknown      |      30.3 |    40.4 |     40.1 |        36.9 |
+| M1       | random       |      57.2 |    32.3 |     32.9 |        28.5 |
+| M2       | random       |      75.5 |    25.1 |     28.3 |        19.8 |
+| M1       | similar size |      50.3 |    63.9 |     63.3 |        55.9 |
+| M2       | similar size |      62.8 |    49.2 |     52.9 |        16.4 |
 
 Bandwidth overhead (%) and aware-attacker test accuracy (%) on each dataset. The last column is kNN without the total time feature. {#tab:defense}
 
@@ -229,11 +229,11 @@ Table 4 compares the datasets. In M2, I verified that all 10,000 visits have ex
 
 #### Two-way padding lowers accuracy under both pairings.
 
-With the decoys held fixed, changing one-way padding to two-way padding with fake bursts lowers logistic regression accuracy from 32.4% to 28.0% with random decoys and from 61.9% to 51.5% with similar-size decoys. kNN falls further, from 32.3% to 25.1% and from 63.9% to 49.2%, but part of that fall is the duplicate effect described above: in M2 every visit has a partner with an identical burst list and a different label, and that partner is in the training set for about 80% of test visits. At $`k=1`$, validation accuracy on M2 with random decoys is 14.3%, against 27.9% on M1. The logistic regression figures are the safer estimate of the benefit. The cost is 18 and 12 more points of bandwidth (57% to 76%, and 50% to 63%).
+With the decoys held fixed, changing one-way padding to two-way padding with fake bursts lowers logistic regression accuracy from 32.9% to 28.3% with random decoys and from 63.3% to 52.9% with similar-size decoys. kNN falls further, from 32.3% to 25.1% and from 63.9% to 49.2%, but part of that fall is the duplicate effect described above: in M2 every visit has a partner with an identical burst list and a different label, and that partner is in the training set for about 80% of test visits. At $`k=1`$, validation accuracy on M2 with random decoys is 14.3%, against 27.9% on M1. The logistic regression figures are the safer estimate of the benefit. The cost is 18 and 12 more points of bandwidth (57% to 76%, and 50% to 63%).
 
 #### Decoy choice matters more than the padding rule.
 
-Similar-size pairing is cheaper than random pairing but protects far less: with two-way padding, logistic regression scores 51.5% against 28.0%. The reason is what the attacker can learn. When each website has one fixed partner, two websites share one shape, and the attacker only has to choose between two. When every visit has a different random partner, a website no longer has a consistent shape at all. Random pairing is the stronger defense here, but it is not a realistic one: the paper pairs each page with one fixed decoy page, and my random pairing gives every visit of a website a different partner website.
+Similar-size pairing is cheaper than random pairing but protects far less: with two-way padding, logistic regression scores 52.9% against 28.3%. The reason is what the attacker can learn. When each website has one fixed partner, two websites share one shape, and the attacker only has to choose between two. When every visit has a different random partner, a website no longer has a consistent shape at all. Random pairing is the stronger defense here, but it is not a realistic one: the paper pairs each page with one fixed decoy page, and my random pairing gives every visit of a website a different partner website.
 
 #### Neither pairing matches the public files’ cost.
 
@@ -241,11 +241,11 @@ The public files cost 30.3% extra bandwidth; all four of my datasets cost 50% or
 
 #### The 50% ceiling.
 
-With fixed website partners and two-way padding, an attacker should not beat 50%. kNN reaches 49.2% and logistic regression 51.5%; on a single split of 2,000 visits, that is at the ceiling, not meaningfully above it.
+With fixed website partners and two-way padding, partners have identical burst lists, so an attacker that sees only bursts cannot do better than a coin flip between the two: 50%. kNN reaches 49.2% and logistic regression 52.9%. On 2,000 test visits, chance variation around 50% is about one point, so logistic regression is above that ceiling. That is possible only because the attacker sees more than bursts.
 
 #### The time feature.
 
-That the attackers reach the ceiling at all is due to the total time feature. Partners in M2 have identical burst lists, but each keeps the duration of its original recording. Without that feature, kNN drops from 49.2% to 16.4% and logistic regression from 51.5% to 27.3%. On the other defended datasets the time feature is worth between 3.5 and 8 points for kNN. The public files cannot show this effect for their identical pairs, because copies share the same timestamps.
+The extra information is the total time feature. Partners in M2 have identical burst lists, but each keeps the duration of its original recording, because my simulated padding does not change total time. Without that feature, kNN drops from 49.2% to 16.4% and logistic regression from 52.9% to 28.0%, both well below 50%. On the other defended datasets the time feature is worth between 3.5 and 8 points for kNN. The public files cannot show this effect for their identical pairs, because copies share the same timestamps.
 
 #### Which features still leak.
 
@@ -290,9 +290,9 @@ The check for fake bursts covers the same-recording files only, the decoy search
 
 # Conclusion
 
-I set out to reproduce a before-and-after result for the Walkie-Talkie defense with models from an introductory course. On the authors’ public defended files, a hand-written kNN attacker falls from 77.1% to 40.4%, and a logistic regression baseline from 70.9% to 39.2%. The padding roughly halves the accuracy of these two simple attackers on simulated data, and the numbers are within the range the paper reports across attacks.
+I set out to reproduce a before-and-after result for the Walkie-Talkie defense with models from an introductory course. On the authors’ public defended files, a hand-written kNN attacker falls from 77.1% to 40.4%, and a logistic regression baseline from 72.1% to 40.1%. The padding roughly halves the accuracy of these two simple attackers on simulated data, and the numbers are within the range the paper reports across attacks.
 
-Looking inside the files changed how I read those numbers. The public dataset merges each pair by saving one padded visit under both websites’ names, so 29% of the defended files are not the visit their name suggests, and it never adds fake bursts. Accuracy on the files that are their own recording is 49.8%, nine points higher than the overall figure. Applying the paper’s rule in my own implementation lowers accuracy compared with one-way padding, at 12 to 18 points more bandwidth, and the choice of decoys matters more than the rule: random partners left logistic regression at 28.0%, fixed partners of similar size at 51.5%.
+Looking inside the files changed how I read those numbers. The public dataset merges each pair by saving one padded visit under both websites’ names, so 29% of the defended files are not the visit their name suggests, and it never adds fake bursts. Accuracy on the files that are their own recording is 49.8%, nine points higher than the overall figure. Applying the paper’s rule in my own implementation lowers accuracy compared with one-way padding, at 12 to 18 points more bandwidth, and the choice of decoys matters more than the rule: random partners left logistic regression at 28.3%, fixed partners of similar size at 52.9%.
 
 The lesson I take from this is to check what a dataset’s “before” and “after” files actually contain before comparing them. The natural next steps are to choose decoys by least padding as the paper does, to select features instead of using all 38, and to test on traffic recorded with the defense running, where timing can be measured honestly.
 

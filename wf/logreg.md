@@ -44,13 +44,13 @@ Homework 1. λ is chosen by cross-validation from {0, 0.01, 0.1, 1, 10} (`run.py
 
 | λ | Training accuracy | Validation accuracy |
 |---|---|---|
-| 0 | 81.8% | 71.2% |
-| 0.01 | 81.8% | 71.2% |
-| 0.1 | 81.5% | 71.0% |
-| 1 | 79.9% | 69.6% |
+| 0 | 83.7% | 72.8% |
+| 0.01 | 83.7% | 72.7% |
+| 0.1 | 83.2% | 72.4% |
+| 1 | 80.4% | 70.0% |
 | 10 | 72.4% | 63.0% |
 
-(10,000 gradient descent steps; see "Settings" below.)
+(20,000 gradient descent steps; see "Settings" below.)
 
 λ = 0 wins, so the penalty does not help this model: small λ changes almost nothing and large λ
 lowers both scores. That is what the course predicts when a model is not overfitting badly (38
@@ -72,38 +72,37 @@ defended visits.
 - **Learning rate α = 1.0.** Features are z-scored first, so all of them are on the same scale
   and one step size suits every weight. In a trial on one fold, α = 0.1 and 0.3 were also stable
   but learned 3–10 times slower.
-- **10,000 iterations** (`ITERATIONS` in `run.py`). One training run takes about 45 seconds, so
-  the 5 × 10 runs of the λ grid take about 30 minutes and all of `run.py` about 41 minutes.
-  The first version used 1,000 steps (its numbers are kept in
-  `results/numbers_1000_steps.json`). Before and after:
+- **20,000 iterations** (`ITERATIONS` in `run.py`). The step count is a runtime choice, and it
+  is ours (the course and Homework 1 do not give a number). History:
 
-  | | 1,000 steps | 10,000 steps |
-  |---|---|---|
-  | Chosen λ | 0 | 0 |
-  | Validation accuracy (10-fold) | 63.8% | 71.2% |
-  | Test: train normal → test normal | 64.2% | 70.9% |
-  | Test: train defended → test defended | 35.4% | 39.2% |
-  | Test: train normal → test defended | 31.0% | 32.6% |
-  | λ grid runtime | about 3 minutes | about 30 minutes |
-
-  **Is it converged at 10,000? No, not fully.** In a one-fold trial (first fold, λ = 0, α = 1)
-  the model kept improving slowly:
-
-  | Steps | Training accuracy | Validation accuracy | Cost (added over the 100 models) |
+  | | 1,000 steps | 10,000 steps | 20,000 steps (used) |
   |---|---|---|---|
-  | 300 | 64.3% | 53.9% | 3.22 |
-  | 1,000 | 72.7% | 62.6% | 2.57 |
-  | 3,000 | 77.6% | 67.3% | 2.15 |
-  | 10,000 | 81.9% | 69.4% | 1.79 |
-  | 20,000 | 83.7% | 70.8% | 1.62 |
-  | 30,000 | 84.8% | 72.0% | 1.54 |
+  | Chosen λ | 0 | 0 | 0 |
+  | Validation accuracy (10-fold) | 63.8% | 71.2% | 72.8% |
+  | Test: train normal → test normal | 64.2% | 70.9% | 72.1% |
+  | Test: train defended → test defended | 35.4% | 39.2% | 40.1% |
+  | Test: train normal → test defended | 31.0% | 32.6% | 33.1% |
 
-  Going from 1,000 to 10,000 steps gained about 7 points; tripling again to 30,000 gained about
-  2.6 more on this one fold, and the cost was still going down. So 10,000 steps is where most of
-  the gain has been collected, not where learning stops. **The step count is a runtime choice,
-  and it is ours** (the course and Homework 1 do not give a number). Logistic regression is the
-  baseline; kNN stays the stronger attacker either way (77.1% on normal traffic). Stopping early
-  also acts like a mild penalty of its own, which is one reason a larger λ does not help here.
+  Older results are kept in `results/numbers_1000_steps.json` and
+  `results/numbers_10000_steps.json`.
+
+  **Is it converged at 20,000? No, not fully.** `run_convergence.py` trains the same 10 folds for
+  up to 160,000 steps and scores them along the way (`results/convergence.json`, validation
+  accuracy):
+
+  | Steps | λ = 0 | λ = 0.1 | λ = 1 |
+  |---|---|---|---|
+  | 10,000 | 71.2% | 71.0% | 69.6% |
+  | 20,000 | 72.8% | 72.4% | 70.0% |
+  | 40,000 | 73.7% | 73.2% | 70.2% |
+  | 80,000 | 74.6% | 73.7% | 70.2% |
+  | 160,000 | 75.4% | 73.9% | 70.2% |
+
+  What it shows: λ = 0 is best at every step count, so the choice of λ does not depend on
+  stopping early. With λ = 0 validation keeps rising, but by less than two points per doubling;
+  with λ = 1 it stops improving by 40,000 steps. Stopping at 20,000 understates the baseline by
+  about three points, and kNN (78.1%) stays ahead even at 160,000. Each doubling of the steps
+  doubles the run time, which is why 20,000 is the limit.
 - The inputs **must** be z-scored. Without scaling, `total_cells` (thousands) would make
   `w · x` huge and gradient descent would overshoot.
 

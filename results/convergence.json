@@ -1,0 +1,62 @@
+{
+ "lambda=0, steps=10000": {
+  "training": 0.8180465016091029,
+  "validation": 0.712375
+ },
+ "lambda=0, steps=20000": {
+  "training": 0.8368731641795943,
+  "validation": 0.727625
+ },
+ "lambda=0, steps=40000": {
+  "training": 0.8517286664403307,
+  "validation": 0.7368750000000001
+ },
+ "lambda=0, steps=80000": {
+  "training": 0.8650404979236382,
+  "validation": 0.7458750000000001
+ },
+ "lambda=0, steps=160000": {
+  "training": 0.8738586211386211,
+  "validation": 0.7542499999999999
+ },
+ "lambda=0.1, steps=10000": {
+  "training": 0.8154638201292901,
+  "validation": 0.7103750000000001
+ },
+ "lambda=0.1, steps=20000": {
+  "training": 0.8322892180032821,
+  "validation": 0.724375
+ },
+ "lambda=0.1, steps=40000": {
+  "training": 0.8446821163199075,
+  "validation": 0.7318749999999999
+ },
+ "lambda=0.1, steps=80000": {
+  "training": 0.852018251456619,
+  "validation": 0.73675
+ },
+ "lambda=0.1, steps=160000": {
+  "training": 0.8552581940875713,
+  "validation": 0.7391250000000001
+ },
+ "lambda=1, steps=10000": {
+  "training": 0.7987454341068569,
+  "validation": 0.69625
+ },
+ "lambda=1, steps=20000": {
+  "training": 0.803727239335538,
+  "validation": 0.700375
+ },
+ "lambda=1, steps=40000": {
+  "training": 0.8048581448094113,
+  "validation": 0.70175
+ },
+ "lambda=1, steps=80000": {
+  "training": 0.8052400095872253,
+  "validation": 0.7017499999999999
+ },
+ "lambda=1, steps=160000": {
+  "training": 0.8053469314891043,
+  "validation": 0.701875
+ }
+}

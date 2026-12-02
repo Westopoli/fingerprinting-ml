@@ -29,10 +29,14 @@ and put them in the `data/` folder without unzipping:
 ## How to run
 
 ```bash
-python run.py           # tuning and final attacker results (about 45 minutes)
-python run_defense.py   # my own padding, compared with the public files (about 20 minutes; run after run.py)
+python run.py           # tuning and final attacker results (about 75 minutes)
+python run_defense.py   # my own padding, compared with the public files (about 25 minutes; run after run.py)
 pytest                  # tests (a few seconds)
 ```
+
+Optional: `python run_convergence.py` checks how logistic regression improves with more gradient
+steps (up to 160,000). It takes about 7 hours; its results are already saved in
+`results/convergence.json`.
 
 The first run reads the zip files and saves a cache in `cache/` (about 1 minute, 900 MB). Later
 runs load the cache in under a second.
@@ -49,6 +53,7 @@ What you get:
 |---|---|
 | `run.py` | Loads data, builds features, tunes both models with 10-fold cross-validation, reports test accuracy |
 | `run_defense.py` | Builds my one-way and two-way padded datasets and attacks all four datasets |
+| `run_convergence.py` | Optional: logistic regression accuracy at 10,000 to 160,000 gradient steps |
 | `wf/load.py` | Reads the zip files, pairs normal and defended visits, checks which pairs are the same recording |
 | `wf/features.py` | Turns one visit into 38 numbers |
 | `wf/preprocess.py` | Outlier removal (1.5 × IQR), z-score scaling, correlation check |

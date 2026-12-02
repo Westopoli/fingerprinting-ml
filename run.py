@@ -35,7 +35,7 @@ PS = [1, 2]                              # kNN grid: 1 = Manhattan distance, 2 =
 DROP_THRESHOLDS = [0.95, 0.90]           # D1: drop one feature of each pair with |r| above this
 LAMBDAS = [0, 0.01, 0.1, 1, 10]          # logistic regression grid: L2 penalty strength
 ALPHA = 1.0                              # gradient descent step size (see logreg.md)
-ITERATIONS = 10000                       # gradient descent step count (see logreg.md)
+ITERATIONS = 20000                       # gradient descent step count (see logreg.md)
 
 # Final test: (which traffic the attacker trains on, which traffic it is tested on)
 #   normal -> normal; defended -> defended (main number: aware attacker); normal -> defended (unaware attacker)

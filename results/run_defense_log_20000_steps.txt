@@ -1,0 +1,126 @@
+10,000 visits, all start with an outgoing cell; 7,142 true pairs
+
+Public files, 7,142 true pairs: burst count unchanged in 7,142; every burst the same or bigger in 7,142; 42.6% of bursts padded
+Decoy search on 300 true pairs (16s): 5 had no padding; decoy found for 177 (155 with exactly one candidate); 175 from a different website; decoy's own public file is the same list in 46 (same on the bursts both have: 46)
+
+===== Pairing: random =====
+Molded 10,000 visits both ways; two-way partners have identical burst lists in 10,000 of 10,000
+
+kNN grid search, M1 training visits (random pairing)
+   p   k  training  validation
+   1   1    100.0%       27.9%
+   1   3     90.8%       29.8%
+   1   5     76.0%       31.5%
+   1   7     65.9%       31.9%
+   1   9     60.1%       32.0%
+   1  11     56.4%       31.9%
+   1  13     53.7%       32.1%
+   1  15     51.6%       32.1%
+   2   1    100.0%       28.2%
+   2   3     90.6%       29.5%
+   2   5     74.7%       30.6%
+   2   7     63.9%       30.1%
+   2   9     57.8%       29.7%
+   2  11     53.5%       29.2%
+   2  13     50.5%       29.2%
+   2  15     48.2%       29.0%
+  Best: k=13, p=1, validation 32.1%
+
+kNN grid search, M2 training visits (random pairing)
+   p   k  training  validation
+   1   1    100.0%       14.3%
+   1   3     90.6%       17.6%
+   1   5     73.9%       22.2%
+   1   7     61.8%       24.0%
+   1   9     54.5%       24.8%
+   1  11     50.2%       25.4%
+   1  13     47.3%       25.4%
+   1  15     45.5%       25.3%
+   2   1    100.0%       18.1%
+   2   3     90.3%       20.1%
+   2   5     73.2%       22.9%
+   2   7     61.1%       23.9%
+   2   9     53.7%       24.2%
+   2  11     49.0%       23.8%
+   2  13     45.8%       23.8%
+   2  15     43.3%       23.7%
+  Best: k=13, p=1, validation 25.4%
+
+Aware attacker (kNN tuned per dataset; logistic regression lambda=0) and bandwidth overhead, random pairing
+  data  overhead   k  p     kNN  logreg  kNN no time  logreg no time
+  N         0.0%   1  1   77.1%   72.1%        75.1%           67.8%
+  P        30.3%   9  1   40.4%   40.1%        36.9%           36.3%
+  M1       57.2%  13  1   32.3%   32.9%        28.5%           27.8%
+  M2       75.5%  13  1   25.1%   28.3%        19.8%           22.4%
+  P overhead on true pairs only: 28.7%
+
+kNN accuracy using one feature group at a time, random pairing
+  group                    N       P      M1      M2
+  general              57.0%   25.9%   22.1%   18.9%
+  ordering             60.5%   25.8%   17.2%   13.0%
+  concentration        30.8%   13.1%   11.0%    8.8%
+  bursts               78.8%   42.4%   36.8%   27.0%
+  opening              10.6%    5.9%    3.9%    3.0%
+  burst_count_only      4.0%    6.9%    7.5%    3.4%
+
+===== Pairing: similar_size =====
+Molded 10,000 visits both ways; two-way partners have identical burst lists in 10,000 of 10,000
+
+kNN grid search, M1 training visits (similar_size pairing)
+   p   k  training  validation
+   1   1    100.0%       61.2%
+   1   3     90.0%       63.7%
+   1   5     84.0%       63.6%
+   1   7     80.8%       63.0%
+   1   9     78.7%       62.3%
+   1  11     77.2%       61.9%
+   1  13     75.6%       61.3%
+   1  15     74.3%       61.0%
+   2   1    100.0%       62.0%
+   2   3     89.5%       62.5%
+   2   5     82.9%       61.7%
+   2   7     78.8%       60.3%
+   2   9     75.9%       59.2%
+   2  11     73.6%       58.1%
+   2  13     71.7%       57.1%
+   2  15     70.1%       56.5%
+  Best: k=3, p=1, validation 63.7%
+
+kNN grid search, M2 training visits (similar_size pairing)
+   p   k  training  validation
+   1   1    100.0%       34.2%
+   1   3     81.5%       45.0%
+   1   5     75.6%       47.6%
+   1   7     72.9%       49.1%
+   1   9     70.7%       48.7%
+   1  11     69.0%       48.1%
+   1  13     67.7%       48.5%
+   1  15     66.8%       48.2%
+   2   1    100.0%       45.5%
+   2   3     83.2%       48.7%
+   2   5     76.1%       49.4%
+   2   7     72.4%       48.7%
+   2   9     69.4%       48.7%
+   2  11     67.4%       48.2%
+   2  13     65.8%       47.3%
+   2  15     64.2%       47.0%
+  Best: k=5, p=2, validation 49.4%
+
+Aware attacker (kNN tuned per dataset; logistic regression lambda=0) and bandwidth overhead, similar_size pairing
+  data  overhead   k  p     kNN  logreg  kNN no time  logreg no time
+  N         0.0%   1  1   77.1%   72.1%        75.1%           67.8%
+  P        30.3%   9  1   40.4%   40.1%        36.9%           36.3%
+  M1       50.3%   3  1   63.9%   63.3%        55.9%           52.0%
+  M2       62.8%   5  2   49.2%   52.9%        16.4%           28.0%
+  P overhead on true pairs only: 28.7%
+
+kNN accuracy using one feature group at a time, similar_size pairing
+  group                    N       P      M1      M2
+  general              57.0%   25.9%   43.1%   41.9%
+  ordering             60.5%   25.8%   37.1%   11.2%
+  concentration        30.8%   13.1%   16.8%    5.1%
+  bursts               78.8%   42.4%   64.1%   17.8%
+  opening              10.6%    5.9%    5.2%    4.6%
+  burst_count_only      4.0%    6.9%    5.8%    5.7%
+
+Saved to /Users/westley/Projects/machine-learning-project/results/numbers.json under "defense" (total 1500s)

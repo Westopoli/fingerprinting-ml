@@ -126,7 +126,7 @@
     "training": 1.0,
     "validation": 0.781
   },
-  "knn_grid_seconds": 123.9,
+  "knn_grid_seconds": 121.9,
   "pipeline_checks": {
     "all_steps_on": 0.781,
     "without_outlier_removal": 0.779125,
@@ -164,41 +164,41 @@
     "drop_threshold": null,
     "dropped_features": []
   },
-  "pipeline_checks_seconds": 276.4,
+  "pipeline_checks_seconds": 350.5,
   "logreg_grid": [
     {
       "lambda": 0,
-      "training": 0.8180465016091029,
-      "validation": 0.712375
+      "training": 0.8368731641795943,
+      "validation": 0.727625
     },
     {
       "lambda": 0.01,
-      "training": 0.817786713927242,
-      "validation": 0.712125
+      "training": 0.8365826056825754,
+      "validation": 0.7271249999999999
     },
     {
       "lambda": 0.1,
-      "training": 0.8154638201292901,
-      "validation": 0.7103750000000001
+      "training": 0.8322892180032821,
+      "validation": 0.724375
     },
     {
       "lambda": 1,
-      "training": 0.7987454341068569,
-      "validation": 0.69625
+      "training": 0.803727239335538,
+      "validation": 0.700375
     },
     {
       "lambda": 10,
-      "training": 0.7241834386033923,
+      "training": 0.7243819448573208,
       "validation": 0.6300000000000001
     }
   ],
   "logreg_best": {
     "lambda": 0,
     "alpha": 1.0,
-    "iterations": 10000,
-    "validation": 0.712375
+    "iterations": 20000,
+    "validation": 0.727625
   },
-  "logreg_grid_seconds": 1842.4,
+  "logreg_grid_seconds": 26162.8,
   "knn_grid_defended": [
     {
       "p": 1,
@@ -303,7 +303,7 @@
     "training": 0.5876534657816224,
     "validation": 0.391125
   },
-  "knn_grid_defended_seconds": 150.8,
+  "knn_grid_defended_seconds": 124.8,
   "final": {
     "knn": {
       "train_normal_test_normal": {
@@ -321,21 +321,21 @@
     },
     "logreg": {
       "train_normal_test_normal": {
-        "all_test_visits": 0.709,
-        "true_pair_test_visits": 0.7379454926624738
+        "all_test_visits": 0.721,
+        "true_pair_test_visits": 0.7512229210342418
       },
       "train_defended_test_defended": {
-        "all_test_visits": 0.3925,
-        "true_pair_test_visits": 0.47309573724668064
+        "all_test_visits": 0.4005,
+        "true_pair_test_visits": 0.4807826694619147
       },
       "train_normal_test_defended": {
-        "all_test_visits": 0.326,
-        "true_pair_test_visits": 0.37176799440950387
+        "all_test_visits": 0.331,
+        "true_pair_test_visits": 0.37596086652690425
       }
     }
   },
-  "final_seconds": 138.5,
-  "total_seconds": 2545.4,
+  "final_seconds": 236.5,
+  "total_seconds": 27010.8,
   "defense": {
     "public_check_all_true_pairs": {
       "true_pairs": 7142,
@@ -370,16 +370,16 @@
       "N": {
         "overhead": 0.0,
         "knn": 0.7715,
-        "logreg": 0.709,
+        "logreg": 0.721,
         "knn_without_total_time": 0.7515,
-        "logreg_without_total_time": 0.6595
+        "logreg_without_total_time": 0.6775
       },
       "P": {
         "overhead": 0.30326304160963224,
         "knn": 0.4035,
-        "logreg": 0.3925,
+        "logreg": 0.4005,
         "knn_without_total_time": 0.3685,
-        "logreg_without_total_time": 0.357
+        "logreg_without_total_time": 0.363
       }
     },
     "public_overhead_true_pairs_only": 0.2868586745699791,
@@ -432,16 +432,16 @@
           "M1": {
             "overhead": 0.5721215920911553,
             "knn": 0.323,
-            "logreg": 0.324,
+            "logreg": 0.329,
             "knn_without_total_time": 0.2855,
-            "logreg_without_total_time": 0.2695
+            "logreg_without_total_time": 0.2775
           },
           "M2": {
             "overhead": 0.7547769438647647,
             "knn": 0.2505,
-            "logreg": 0.2795,
+            "logreg": 0.2835,
             "knn_without_total_time": 0.1975,
-            "logreg_without_total_time": 0.221
+            "logreg_without_total_time": 0.2245
           }
         },
         "knn_grid_M1": [
@@ -689,16 +689,16 @@
           "M1": {
             "overhead": 0.5030636264821813,
             "knn": 0.639,
-            "logreg": 0.6185,
+            "logreg": 0.633,
             "knn_without_total_time": 0.5585,
-            "logreg_without_total_time": 0.5025
+            "logreg_without_total_time": 0.5205
           },
           "M2": {
             "overhead": 0.628158705833077,
             "knn": 0.4925,
-            "logreg": 0.5155,
+            "logreg": 0.5295,
             "knn_without_total_time": 0.1645,
-            "logreg_without_total_time": 0.273
+            "logreg_without_total_time": 0.28
           }
         },
         "knn_grid_M1": [
@@ -925,6 +925,6 @@
         }
       }
     },
-    "seconds": 1144.1
+    "seconds": 1500.1
   }
 }
