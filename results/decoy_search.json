@@ -1,0 +1,18 @@
+{
+ "same_recording_files": 7142,
+ "not_padded": 66,
+ "decoy_among_used_visits": 3957,
+ "exactly_one_candidate_among_used_visits": 3701,
+ "decoy_from_a_different_website": 3924,
+ "decoy_has_more_bursts_than_the_page": 1392,
+ "decoy_only_among_unused_visits": 2,
+ "decoy_only_among_open_world_visits": 6,
+ "no_decoy_found_anywhere": 3111,
+ "padded_files_with_an_identical_copy": 2329,
+ "copy_holder_is_a_matching_decoy": 1287,
+ "decoy_found_but_no_identical_copy": 2644,
+ "decoy_file_has_a_different_burst_list": 2630,
+ "unused_visits_searched": 1760,
+ "open_world_visits_searched": 10399,
+ "seconds": 168.1
+}

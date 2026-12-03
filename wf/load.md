@@ -18,7 +18,7 @@ the 35th visit to website number 12. Each line of a file is one Tor cell:
 - `data/walkiebatch.zip`: undefended visits
 - `data/walkiebatch-defended.zip`: files with the same names after the Walkie-Talkie defense.
   7,142 of the 10,000 are the same recording with fake cells added; the other 2,858 hold a
-  padded visit to a different website (see `is_true_pair()` below and the essay, Section 4.3)
+  padded visit to a different website (see `is_true_pair()` below and the essay, Section 4.2)
 
 ## What we keep (decision A1)
 

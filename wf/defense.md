@@ -35,14 +35,17 @@ The two rules differ only when the visits have a different number of bursts:
 
 | | `mold_one_way()` | `mold_two_way()` |
 |---|---|---|
-| Follows | what the public defended files do (found by our checks, below) | the paper, §4.3 |
+| Follows | the padding step found in the public defended files (it reproduces 3,957 of the 7,076 padded true pairs exactly; see the checks below) | the paper, §4.3 |
 | Decoy longer than the page | the decoy is cut off; the page keeps its burst count | the page gets **fake bursts** (bursts made only of fake cells) |
 | Page longer than the decoy | the page's extra bursts are left as they are | the decoy gets fake bursts |
 | Example | page `[3, 5]`, decoy `[2, 7, 4, 6]` → `[3, 7]` | page `[5, 2]`, decoy `[3, 8, 4]` → `[5, 8, 4]` |
 | Do both visits end up identical? | no: the decoy's own copy is `[3, 7, 4, 6]` | yes, always: one shared list |
 
-With the one-way rule the number of bursts is never changed, so burst count still gives the
-website away. With the two-way rule the page and its decoy become the same list, so an attacker
+With the one-way rule the number of bursts is never changed. In M1 both visits of a pair are
+molded this way, each with the other as its decoy, so the two files agree on every burst both
+have and differ only in the extra bursts of the longer one (checked: 10,000 of 10,000 visits,
+both pairings). An M2 file is the M1 file plus fake bursts, so M1 against M2 measures exactly
+what fake bursts add. With the two-way rule the page and its decoy become the same list, so an attacker
 who sees that list cannot tell which of the two it was (paper §5.4.1: at most 50% correct).
 
 ## Pairing
@@ -139,6 +142,23 @@ A **true pair** is a visit whose defended file contains every timestamp of its n
 This is a spot check, not a full reproduction. A decoy that is not among our 10,000 loaded
 visits (the zip has more) cannot be found. The search idea is **ours**.
 
+`run_decoy_search.py` repeats the search on **all** 7,142 true pairs and also tries the visits
+the project does not load: the 1,760 unused visits and the 10,399 open-world visits in the same
+zip. It uses the same rule (`mold_one_way`), with a lookup table so it finishes in about three
+minutes. Results are in `results/decoy_search.json`:
+
+- 66 files have no padding. Of the other 7,076, a decoy was found among the 10,000 loaded visits
+  for 3,957 (exactly one candidate for 3,701; a different website for 3,924).
+- In 1,392 of those the decoy has more bursts than the page, and the public file still has the
+  page's burst count. That is the cut-off of `mold_one_way`.
+- The unused and open-world visits explain only 8 more files. For 3,111 files no decoy was found
+  anywhere, so how they were padded is unknown.
+- 2,329 padded files have a byte-for-byte identical copy under another name. In 1,287 of them
+  the visit that name belongs to is a matching decoy: one visit was padded toward the other and
+  saved under both names.
+- 2,644 files have a decoy but no identical copy, and in 2,630 of them the decoy's own public
+  file has a different burst list. Those pairs were not made to match.
+
 ## Results (from `run_defense.py`, stored in `results/numbers.json` under "defense")
 
 N and P numbers are stored under `datasets`; M1 and M2 numbers under `pairings`, once under
@@ -187,8 +207,10 @@ Things to say honestly about these tables:
   (52.9%). That is the `total_time` leak, not a broken defense.** The two partners have
   identical bursts, but each keeps its own real `total_time` (see "the timestamps are invented"
   above), and the general group alone scores 41.9%. Without `total_time` the same attackers get
-  16.4% (kNN) and 28.0% (logistic regression), under the ceiling. On a real network both
-  partners would take the same time, so the numbers without `total_time` are the fair ones for M2.
+  16.4% (kNN) and 28.0% (logistic regression), under the ceiling. On a real network the
+  partners' timing would differ in ways this simulation does not show (two websites answer at
+  different speeds, and fake bursts take time), so neither set of numbers says what a deployed
+  defense would leak. The numbers without `total_time` show what the bursts alone give away.
 - M2 with random pairing stays under the 50% ceiling, with and without `total_time`.
 - M1 vs. M2 is the fair comparison inside one pairing (same visits, same pairs, only the rule
   differs). Random: fake bursts lower kNN accuracy from 32.3% to 25.1% and cost 18 more points of

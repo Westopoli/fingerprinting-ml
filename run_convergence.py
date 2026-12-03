@@ -1,4 +1,4 @@
-"""How many gradient steps does logistic regression need? (essay Section 4.2)
+"""How many gradient steps does logistic regression need? (essay Section 4.3)
 
 Uses the same data, split, folds, cleanup and gradient function as run.py. Two differences:
 the folds run in separate processes at the same time, and each model is scored at several step
