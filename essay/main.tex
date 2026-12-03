@@ -46,6 +46,11 @@ The paper reports that the kNN attack of \citet{wang2014effective} falls from 95
 This project started as a replication of that before-and-after comparison with models from an introductory machine learning course.
 While checking the data, I found that the public defended files differ from the paper's description in ways that affect how they can be used, and the project became a question: \emph{does the public dataset deliver the defense the paper describes, and what happens when the described rule is applied exactly?}
 
+The answer to the first question is: only in part.
+In the 7,142 files I could check, bursts are only ever made larger, as the paper's padding does, but no fake burst is added.
+Across files, 2,350 pairs are made identical by saving one padded visit under both websites' names, and for at least 2,630 other visits the decoy's own file is not padded to match.
+On the second question, adding the paper's fake bursts in my own implementation lowers logistic regression accuracy from 63.3\% to 52.9\% with fixed partner websites, for 12 more points of bandwidth.
+
 My contributions are:
 
 \begin{itemize}
@@ -60,13 +65,8 @@ With my own implementation and the same decoys in both cases, adding the paper's
 The choice of decoys changes accuracy by far more than the padding rule does (Section~\ref{sec:defense-results}).
 \end{itemize}
 
-The answer to the first question is: only in part.
-In the 7,142 files I could check, bursts are only ever made larger, as the paper's padding does, but no fake burst is added.
-Across files, 2,350 pairs are made identical by saving one padded visit under both websites' names, and for at least 2,630 other visits the decoy's own file is not padded to match.
-
-None of this is a new attack or a new defense, and I do not claim the paper's results are wrong: its own table reports accuracies of 41\% and 44\% for two other attacks on defended traffic, the same range as mine.
-My point is about the dataset.
 Anyone reproducing the paper from the public files should know how those files were made, because it changes what the labels mean and what the timing can show.
+None of this is a new attack or a new defense, and I do not claim the paper's results are wrong: its own table reports accuracies of 41\% and 44\% for two other attacks on defended traffic, the same range as mine.
 
 \section{Related Work}
 
@@ -90,6 +90,8 @@ Follow-up work has questioned how well Walkie-Talkie holds up outside its origin
 \citet{sirinam2018df} report that their attack reaches 49.7\% against it, close to the 50\% limit, and 87.2\% when each visit's decoy is chosen at random instead of in fixed symmetric pairs.
 \citet{rahman2020tiktok} show that timing, which burst padding does not hide, identifies most visits in simulated Walkie-Talkie traffic: 73\% with raw timing, 81\% with their timing features, and 97\% when timing is combined with direction.
 They also point out that the timestamps of simulated fake packets are essentially arbitrary, and on Walkie-Talkie traffic they collected over the live Tor network, timing gave no gain over direction.
+
+\paragraph{Later implementations.}
 \citet{wang2017walkie} describe a variant in their appendix, Random-WT, that needs no decoy and instead pads real bursts and adds fake bursts at random.
 \citet{gong2021wfdefproxy} made the first full implementation of it, and Deep Fingerprinting still reached 91\% against it.
 \citet{mathews2023sok} re-evaluate nine recent low-overhead defenses and find that a number of them are much less secure than originally reported.
@@ -110,6 +112,7 @@ scikit-learn is used only for two helper functions that split the data.
 
 I use two public files from the Walkie-Talkie authors \citep{wangdata}: undefended visits recorded with a half-duplex browser, and a defended version, described on the dataset page as the visits ``after fake cells have been added to merge cell sequences.''
 Section~\ref{sec:audit} examines how far that description holds.
+
 Each visit is one text file.
 Each line is one Tor cell, a fixed 512-byte unit, with two values: the time in seconds since the visit began, and the direction ($+1$ sent by the browser, $-1$ sent by the website).
 A visit is therefore a table of shape (number of cells)~$\times$~2.
@@ -185,10 +188,6 @@ For example, $[5,2]$ and $[3,8,4]$ both become $[5,8,4]$.
 \item \textbf{One-way padding.}
 Only $A$ is padded, the decoy is cut off at $A$'s burst count, and no fake bursts are added.
 $[5,2]$ with decoy $[3,8,4]$ becomes $[5,8]$.
-In my datasets the second visit of the pair is padded the same way, with the first as its decoy, so $[3,8,4]$ becomes $[5,8,4]$.
-The two files then agree on every burst both have and differ only in the bursts that one has and the other lacks.
-Section~\ref{sec:audit} shows that this padding step reproduces 3,957 of the public same-recording files exactly.
-The public files treat the second visit of a pair differently from my one-way datasets: for some pairs the padded visit is saved under both names, and for others the decoy's own file is not padded toward the visit.
 \end{itemize}
 
 In my datasets each visit's decoy is its \emph{partner}, and partners are mutual: if $B$ is the decoy for $A$, then $A$ is the decoy for $B$.
@@ -196,6 +195,11 @@ Partners are chosen in two ways.
 \emph{Random pairing} gives every visit one partner visit from a different website, so one website's visits are spread over many partner websites.
 \emph{Similar-size pairing} ranks the 100 websites by their median cell count and pairs neighbors in that ranking, so each website has one fixed partner of similar size and visit $n$ of one is paired with visit $n$ of the other.
 This is my simplified stand-in for the paper's method, which pairs each sensitive page one-to-one with the non-sensitive decoy that needs the least padding.
+
+Because partners are mutual, one-way padding is applied to both visits of a pair: after $[5,2]$ becomes $[5,8]$, its partner $[3,8,4]$ becomes $[5,8,4]$.
+The two files then agree on every burst both have and differ only in the bursts that one has and the other lacks.
+Section~\ref{sec:audit} shows that this padding step reproduces 3,957 of the public same-recording files exactly.
+The public files treat the second visit of a pair differently from my one-way datasets: for some pairs the padded visit is saved under both names, and for others the decoy's own file is not padded toward the visit.
 
 Together with the public files this gives four kinds of dataset, summarized in Table~\ref{tab:datasets}.
 The comparison that isolates the padding rule is M1 against M2 under the same pairing.
@@ -276,13 +280,15 @@ The opposite case also exists.
 In 2,630 of them the decoy's own defended file has a different burst list, so that pair was not made to match.
 
 \paragraph{What this means for using the dataset.}
-Three consequences follow.
+The names, the timing and the overhead of these files cannot be taken at face value.
 First, the file name of a copied file is the decoy's label, not the label of the visit inside it.
 Second, paired files are identical in every respect, including timing, which a real deployment could not achieve, since two different websites would still respond at different speeds; the public files therefore cannot show a timing leak.
 Third, the files show the cost and the protection of padding without fake bursts: their bandwidth overhead contains no fake-burst cells, and where the decoy's file was not made to match, the two files of a pair still differ.
 
 \subsection{Choosing the settings}
 \label{sec:tuning}
+
+Settings are chosen on training visits only, first on the undefended data and then on the public defended files.
 
 \begin{figure}[t]
 \centering
@@ -293,12 +299,13 @@ visits, for each $k$ and both distance types.}
 \end{figure}
 
 \paragraph{kNN.}
+The best setting on undefended data is $k=1$, $p=1$.
 I tried every combination of $k \in \{1,3,\dots,15\}$ and $p \in \{1,2\}$ (Figure~\ref{fig:knn}).
 Manhattan distance beat Euclidean distance at every $k$, and validation accuracy fell steadily as $k$ grew, from 78.1\% at $k=1$ to 70.6\% at $k=15$.
-The best setting on undefended data is $k=1$, $p=1$.
+A likely reason $k=1$ wins is that repeated loads of the same website give very similar feature values, so the single closest visit is usually the right website.
+
 Training accuracy at $k=1$ is 100\% by construction, since every training visit is its own nearest neighbor, so the gap at $k=1$ says nothing.
 No value of $k$ brings training and validation accuracy close together (81.2\% against 70.6\% at $k=15$), so I choose by validation accuracy.
-A likely reason $k=1$ wins is that repeated loads of the same website give very similar feature values, so the single closest visit is usually the right website.
 
 On the public defended data the same search chooses $k=9$ (39.1\% validation, against 30.4\% at $k=1$).
 A likely reason is the identical pairs found in Section~\ref{sec:audit}: at $k=1$ the nearest neighbor of such a file is often its copy, which carries the other website's name.
@@ -329,8 +336,8 @@ Drop 7 features with $|r|>0.90$ & 75.7 \\
 \end{table}
 
 \paragraph{Logistic regression.}
-I searched $\lambda \in \{0, 0.01, 0.1, 1, 10\}$ (Figure~\ref{fig:lambda}).
-Validation accuracy was highest with no penalty (72.8\%) and fell to 63.0\% at $\lambda=10$.
+No penalty gave the best validation accuracy.
+Across $\lambda \in \{0, 0.01, 0.1, 1, 10\}$ it was 72.8\% at $\lambda=0$ and fell to 63.0\% at $\lambda=10$ (Figure~\ref{fig:lambda}).
 Training accuracy fell alongside it, from 83.7\% to 72.4\%.
 If the penalty were curing overfitting, it would lower training accuracy while raising validation accuracy; that never happens here.
 A gap of nine to eleven points between training and validation remains at every $\lambda$, so the model does not generalize perfectly, but the penalty does not close that gap.
@@ -373,21 +380,21 @@ $p=1$. The last row uses the 1,431 test visits that are same-recording files.}
 \label{tab:attacker}
 \end{table}
 
-Table~\ref{tab:attacker} gives the final test results.
-
 \paragraph{Main model against baseline.}
-kNN beats logistic regression on undefended traffic by five points (77.1\% against 72.1\%).
-My kNN is well below the 95\% of the original attack, which uses thousands of features with learned weights; I use 38 features with equal weights.
+kNN beats logistic regression on undefended traffic by five points (77.1\% against 72.1\%; Table~\ref{tab:attacker}).
 On defended traffic the two models are nearly tied (40.4\% and 40.1\%).
 
 \paragraph{The defense on the public files.}
 The aware kNN attacker is right 40.4\% of the time on the public defended files, about half its undefended accuracy.
+The unaware attacker scores 33.6\%, seven points lower: an evaluation that trains only on undefended traffic would understate the risk.
+
+\paragraph{Comparison with the paper.}
+On undefended traffic my kNN is well below the 95\% of the original attack, which uses thousands of features with learned weights; I use 38 features with equal weights.
 On defended traffic the paper reports 28\% for its kNN attack, 41\% for k-fingerprinting and 44\% for an SVM attack, so my number is within the range the paper itself reports.
 The closest comparison is k-fingerprinting, because my summary statistics are taken from it: the paper gives it 86\% on undefended and 41\% on defended traffic, against my 77.1\% and 40.4\%.
-My kNN is far weaker than the paper's kNN on undefended traffic and stronger on defended traffic (40.4\% against 28\%).
+Against the paper's kNN, mine is stronger on defended traffic (40.4\% against 28\%) although it is weaker on undefended traffic.
 I cannot explain that difference from the files.
 The total time feature accounts for 3.5 points of it.
-The unaware attacker scores 33.6\%, seven points lower: an evaluation that trains only on undefended traffic would understate the risk.
 
 \paragraph{The copied files explain a nine-point gap.}
 The aware kNN attacker scores 49.8\% on same-recording test files but only 16.7\% (95 of 569) on copied test files.
@@ -436,12 +443,12 @@ Unlike the public files, my datasets keep every visit as its own file with its o
 
 \paragraph{Two-way padding lowers accuracy under both pairings.}
 With the partners held fixed, changing one-way padding to two-way padding lowers logistic regression accuracy from 63.3\% to 52.9\% with similar-size partners and from 32.9\% to 28.3\% with random partners.
+The cost is 12 and 18 more points of bandwidth (50\% to 63\%, and 57\% to 76\%).
 The only difference between the two datasets is the fake bursts, because in both of them partners are padded toward each other.
 Fake bursts hide more than the burst count: without them the partner with more bursts keeps its extra bursts unmatched, so the two files still differ in total cells and in burst sizes.
 kNN falls further, from 63.9\% to 49.2\% and from 32.3\% to 25.1\%, but part of that fall comes from near-duplicates: in M2 every visit has a partner with an identical burst list and a different label, and that partner is in the training set for about 80\% of test visits.
 At $k=1$, validation accuracy on M2 with random partners is 14.3\%, against 27.9\% on M1.
 The logistic regression figures are the safer estimate of the benefit.
-The cost is 12 and 18 more points of bandwidth (50\% to 63\%, and 57\% to 76\%).
 
 \paragraph{Partner choice matters more than the padding rule.}
 Similar-size pairing is cheaper than random pairing but protects far less: with two-way padding, logistic regression scores 52.9\% against 28.3\%.
@@ -461,10 +468,11 @@ kNN reaches 49.2\% and logistic regression 52.9\%.
 On 2,000 test visits, chance variation around 50\% is about one point, so logistic regression is above that limit.
 The extra information is total time: in my simulation each visit keeps the duration of its own recording.
 Without that feature, kNN drops from 49.2\% to 16.4\% and logistic regression from 52.9\% to 28.0\%, both well below 50\%.
+On the other defended datasets the time feature is worth between 3.5 and 8 points for kNN.
+
 The public files make the opposite choice: an identical pair shares every timestamp, so there is no timing difference to find.
 Both are effects of adding the padding after the visits were recorded.
 On a real network partners would differ in timing in ways that neither dataset shows, so neither number says what a deployed defense would leak.
-On the other defended datasets the time feature is worth between 3.5 and 8 points for kNN.
 
 \paragraph{Which features still leak.}
 Table~\ref{tab:groups} shows kNN accuracy using one feature group at a time.
@@ -497,7 +505,6 @@ and M2). Each column uses the $k$ and $p$ tuned for that dataset with all featur
 \label{sec:limits}
 
 \paragraph{The padding is simulated.}
-This is the most important limit.
 Neither the public defended files nor mine were recorded on a network running the defense.
 The paper states that the padding was simulated after the data was collected, and the same-recording files show it: real cells keep their original timestamps, fake cells are inserted between them at evenly spaced times, and a defended visit ends at the same moment as the undefended one.
 In one example, a visit of 976 cells and its defended copy of 1,530 cells both end at 14.01 seconds.
@@ -533,9 +540,9 @@ They make 2,350 pairs identical by saving one padded visit under both websites' 
 In all, 29\% of the defended files hold a visit to a different website than their name says.
 For at least 2,630 other visits, the decoy's own file is not padded to match.
 
-That changes how the reproduction should be read.
-On these files, a hand-written kNN attacker falls from 77.1\% to 40.4\%, and a logistic regression baseline from 72.1\% to 40.1\%.
-The padding roughly halves the accuracy of these two simple attackers on simulated data, and the numbers are within the range the paper reports across attacks.
+On these files both attackers lose about half their accuracy, but that figure mixes two kinds of file.
+A hand-written kNN attacker falls from 77.1\% to 40.4\%, and a logistic regression baseline from 72.1\% to 40.1\%.
+These numbers are for simulated data and are within the range the paper reports across attacks.
 But accuracy on the files that are their own recording is 49.8\%, nine points higher than the overall figure.
 
 Adding the paper's fake bursts in my own implementation lowers accuracy compared with one-way padding, at 12 to 18 points more bandwidth.
