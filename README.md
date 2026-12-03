@@ -34,6 +34,9 @@ python run_defense.py   # my own padding, compared with the public files (about 
 pytest                  # tests (a few seconds)
 ```
 
+Optional: `python run_audit.py` recounts what the public defended files contain (under a minute;
+results saved in `results/audit.json`).
+
 Optional: `python run_decoy_search.py` looks for the decoy behind every public defended file
 (about 3 minutes; results already saved in `results/decoy_search.json`).
 
@@ -56,6 +59,7 @@ What you get:
 |---|---|
 | `run.py` | Loads data, builds features, tunes both models with 10-fold cross-validation, reports test accuracy |
 | `run_defense.py` | Builds my one-way and two-way padded datasets and attacks all four datasets |
+| `run_audit.py` | Optional: counts same-recording and copied files, finds the visit inside each copied file, and checks what kNN predicts for them |
 | `run_decoy_search.py` | Optional: which decoy each public defended file was padded toward, searched over every visit in the zip |
 | `run_convergence.py` | Optional: logistic regression accuracy at 10,000 to 160,000 gradient steps |
 | `wf/load.py` | Reads the zip files, pairs normal and defended visits, checks which pairs are the same recording |

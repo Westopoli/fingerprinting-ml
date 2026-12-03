@@ -43,7 +43,7 @@ undefended file has a defended file of the same name. Source: deck 03 slide 25, 
   of a *different* website: every timestamp of some other website's undefended visit is found in
   them, and 2,350 are byte-for-byte identical to that other visit's defended file. The public
   dataset merges a pair by saving one padded visit under both websites' names (checked
-  2026-12-01). The test is our own (not from the course or the paper); defended
+  2026-12-01; `run_audit.py` recomputes these counts into `results/audit.json`). The test is our own (not from the course or the paper); defended
   results are reported on all visits and on the true pairs only.
 - `load_traces()` is the one most code calls. It returns
   `{"undefended": {...}, "defended": {...}}`, both keyed by `(site, instance)`.

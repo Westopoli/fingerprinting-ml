@@ -1,0 +1,36 @@
+{
+ "undefended_zip": {
+  "websites": 108,
+  "website_visits": 11760,
+  "fewest_visits_per_website": 100,
+  "most_visits_per_website": 112,
+  "open_world_visits": 10399
+ },
+ "files": {
+  "visits_used": 10000,
+  "fewest_cells": 51,
+  "most_cells": 49075,
+  "same_recording_files": 7142,
+  "copied_files": 2858,
+  "largest_share_of_own_timestamps_in_a_copied_file": 0.0196078431372549,
+  "copied_files_with_the_visit_inside_found": 2858,
+  "visit_inside_is_from_a_different_website": 2858,
+  "copied_file_identical_to_that_visits_defended_file": 2350,
+  "copied_files_not_identical": 508,
+  "files_with_an_identical_copy": 4700
+ },
+ "aware_knn_on_test_visits": {
+  "k": 9,
+  "p": 1,
+  "test_visits": 2000,
+  "correct": 807,
+  "same_recording_test_files": 1431,
+  "same_recording_correct": 712,
+  "copied_test_files": 569,
+  "copied_correct_by_file_name": 95,
+  "copied_guess_is_website_of_visit_inside": 318,
+  "copied_with_an_identical_copy": 458,
+  "copied_with_identical_copy_in_training": 365
+ },
+ "seconds": 15.6
+}
