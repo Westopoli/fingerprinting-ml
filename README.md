@@ -53,6 +53,18 @@ What you get:
 - `results/numbers.json`: every number used in the essay and slides
 - `results/*.png`: the charts
 
+The other files in `results/` are saved outputs, kept as a record:
+
+| File | What it is |
+|---|---|
+| `numbers.json` | The official results (the 20,000-step run) |
+| `numbers_20000_steps.json` | A copy of `numbers.json` |
+| `numbers_10000_steps.json`, `numbers_1000_steps.json`, `numbers_before_refactor.json` | Results of earlier runs, before the step count was raised to 20,000. Not used in the essay. |
+| `run_log_20000_steps.txt`, `run_defense_log_20000_steps.txt` | Terminal output of the official `run.py` and `run_defense.py` runs |
+| `run_log_10000_steps.txt` | Terminal output of the earlier 10,000-step run |
+| `audit.json`, `decoy_search.json`, `convergence.json` | Results of the three optional scripts |
+| `experiment-map.html` | A one-page diagram of the four datasets; open it in a browser |
+
 ## Where things are
 
 | Path | What it does |
