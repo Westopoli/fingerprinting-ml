@@ -150,19 +150,19 @@ decoy was found for 177 (155 with exactly one candidate), 175 of those decoys ar
 different website, and the decoy's own public file is the same burst list in 46.
 
 Aware attacker (trained and tested on the same kind of traffic, same 80/20 rows; kNN's k and p
-tuned by cross-validation on each dataset's training visits; logistic regression with 10,000
+tuned by cross-validation on each dataset's training visits; logistic regression with 20,000
 steps; random guessing is 1%). N and P do not depend on a pairing. M1 and M2 are built once with
 each pairing; in all four molded datasets the two-way partners have identical burst lists in
 10,000 of 10,000 visits (checked in `run_defense.py`).
 
 | Dataset | Pairing | Overhead | kNN | Logistic regression | kNN, no `total_time` | Logistic, no `total_time` |
 |---|---|---|---|---|---|---|
-| N normal | – | 0% | 77.1% (k=1, p=1) | 70.9% | 75.1% | 66.0% |
-| P public defended | – | 30.3% | 40.4% (k=9, p=1) | 39.2% | 36.9% | 35.7% |
-| M1 our one-way | random | 57.2% | 32.3% (k=13, p=1) | 32.4% | 28.5% | 27.0% |
-| M2 our two-way | random | 75.5% | 25.1% (k=13, p=1) | 28.0% | 19.8% | 22.1% |
-| M1 our one-way | similar size | 50.3% | 63.9% (k=3, p=1) | 61.9% | 55.9% | 50.2% |
-| M2 our two-way | similar size | 62.8% | 49.2% (k=5, p=2) | 51.5% | 16.4% | 27.3% |
+| N normal | – | 0% | 77.1% (k=1, p=1) | 72.1% | 75.1% | 67.8% |
+| P public defended | – | 30.3% | 40.4% (k=9, p=1) | 40.1% | 36.9% | 36.3% |
+| M1 our one-way | random | 57.2% | 32.3% (k=13, p=1) | 32.9% | 28.5% | 27.8% |
+| M2 our two-way | random | 75.5% | 25.1% (k=13, p=1) | 28.3% | 19.8% | 22.5% |
+| M1 our one-way | similar size | 50.3% | 63.9% (k=3, p=1) | 63.3% | 55.9% | 52.1% |
+| M2 our two-way | similar size | 62.8% | 49.2% (k=5, p=2) | 52.9% | 16.4% | 28.0% |
 
 kNN using one feature group at a time (each dataset's own k and p):
 
@@ -183,11 +183,11 @@ Things to say honestly about these tables:
   smears the website's fingerprint. With similar-size pairing a website always has the same one
   partner website, so its molded visits still look alike, and the attacker only has to choose
   between two websites.
-- **M2 with similar-size pairing sits at the 50% ceiling, and logistic regression is slightly
-  over it (51.5%). That is the `total_time` leak, not a broken defense.** The two partners have
+- **M2 with similar-size pairing: kNN sits just under 50% and logistic regression is over it
+  (52.9%). That is the `total_time` leak, not a broken defense.** The two partners have
   identical bursts, but each keeps its own real `total_time` (see "the timestamps are invented"
   above), and the general group alone scores 41.9%. Without `total_time` the same attackers get
-  16.4% (kNN) and 27.3% (logistic regression), under the ceiling. On a real network both
+  16.4% (kNN) and 28.0% (logistic regression), under the ceiling. On a real network both
   partners would take the same time, so the numbers without `total_time` are the fair ones for M2.
 - M2 with random pairing stays under the 50% ceiling, with and without `total_time`.
 - M1 vs. M2 is the fair comparison inside one pairing (same visits, same pairs, only the rule
