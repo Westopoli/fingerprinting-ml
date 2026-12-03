@@ -16,13 +16,15 @@ the 35th visit to website number 12. Each line of a file is one Tor cell:
 - second number: direction, `1` = sent by the user, `-1` = received from the website
 
 - `data/walkiebatch.zip`: undefended visits
-- `data/walkiebatch-defended.zip`: the same visits after the Walkie-Talkie defense padded them
+- `data/walkiebatch-defended.zip`: files with the same names after the Walkie-Talkie defense.
+  7,142 of the 10,000 are the same recording with fake cells added; the other 2,858 hold a
+  padded visit to a different website (see `is_true_pair()` below and the essay, Section 4.3)
 
 ## What we keep (decision A1)
 
 Only visits that exist in **both** zips: 100 websites × 100 visits = 10,000 pairs. The
-undefended zip has extra websites and visits with no defended twin; those are skipped so the
-before/after comparison uses identical page loads. Source: deck 03 slide 25, "ignore the tuple."
+undefended zip has extra websites and visits with no defended twin; those are skipped so every
+undefended file has a defended file of the same name. Source: deck 03 slide 25, "ignore the tuple."
 
 ## Functions
 

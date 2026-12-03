@@ -8,9 +8,11 @@
   Deck 012 slide 6 (train/validation/test) and deck 07 slides 8–21 (hold the test set out first).
 - **Stratified:** every website gets exactly 20 test visits and 80 training visits, so no website
   is over- or under-represented.
-- **Same visits before and after the defense.** The undefended and defended feature tables have
-  identical rows in identical order, so the same test row numbers pick the same page loads from
-  both. That makes the before/after comparison fair.
+- **Same file names before and after the defense.** The undefended and defended feature tables
+  have rows in the same order, so the same test row numbers pick the files with the same names
+  from both. For 7,142 of the 10,000 files that is the same recording; the other 2,858 defended
+  files hold a padded visit to a different website (`load.md`), so results are also reported for
+  the same-recording files alone.
 - The random shuffle uses a fixed seed (0), so every run picks the same split.
 - The shuffling itself is scikit-learn's `train_test_split` (bookkeeping, not course math).
 

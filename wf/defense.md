@@ -109,7 +109,8 @@ first time. Our rule (**ours**, the simplest we could defend): `spread_times()` 
 visit's first and last timestamp and spreads all cells evenly between them.
 
 - `total_time` of a molded visit is therefore exactly the real visit's `total_time`. On a real
-  network padding would take extra time (the paper reports about 34%).
+  network fake bursts would take extra time. (The paper reports about 34% time overhead in total,
+  most of it from taking turns, not from padding.)
 - The time of each single cell is made up. No feature other than `total_time` uses time, so
   nothing else is affected.
 - **Leak to know about:** a page and its two-way decoy have identical bursts but each keeps its
